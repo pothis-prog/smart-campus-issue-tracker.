@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Campus & Lab Resource Issue Tracker</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- LOGIN VIEW -->
+  <section id="login-view" class="login-shell">
+    <div class="login-card">
+      <div class="brand-header">
+        <span class="badge badge-brand">Rathinam Technical Campus · RAALE #15</span>
+        <h1>Smart Campus &amp; Lab Resource Issue Tracker</h1>
+        <p>Accountable ticket ownership, strict status transitions, SLA max-time tracking, Admin camera inspection, and built-in AI triage.</p>
+      </div>
+
+      <form id="login-form" class="stack-md">
+        <div class="field">
+          <label for="login-email">Campus Email</label>
+          <input id="login-email" type="email" required placeholder="e.g. admin@campus.edu" />
+        </div>
+        <div class="field">
+          <label for="login-password">Password</label>
+          <input id="login-password" type="password" required placeholder="Enter password" />
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">Sign In</button>
+      </form>
+
+      <div class="demo-accounts">
+        <h3>Quick Demo Accounts (Click to Fill &amp; Sign In)</h3>
+        <div class="demo-grid">
+          <button type="button" class="demo-pill" data-email="aarav@campus.edu" data-pass="demo123">
+            <strong>Reporter (Student)</strong>
+            <span>aarav@campus.edu · CSE (AI&amp;ML)</span>
+          </button>
+          <button type="button" class="demo-pill" data-email="meera@campus.edu" data-pass="demo123">
+            <strong>Reporter (Staff)</strong>
+            <span>meera@campus.edu · Science</span>
+          </button>
+          <button type="button" class="demo-pill" data-email="priya@campus.edu" data-pass="demo123">
+            <strong>Technician (Lab)</strong>
+            <span>priya@campus.edu · CSE (AI&amp;ML)</span>
+          </button>
+          <button type="button" class="demo-pill" data-email="karthik@campus.edu" data-pass="demo123">
+            <strong>Technician (Network)</strong>
+            <span>karthik@campus.edu · IT Infra</span>
+          </button>
+          <button type="button" class="demo-pill demo-admin" data-email="admin@campus.edu" data-pass="admin123">
+            <strong>Admin (Command Center)</strong>
+            <span>admin@campus.edu · All Access + AI + Camera</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- APP SHELL -->
+  <div id="app-shell" class="app-shell hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="logo-dot"></div>
+        <div>
+          <div class="topbar-title">Smart Campus Issue Tracker</div>
+          <div class="topbar-sub">Strict SLA · Admin Seen · AI Assistant · Live Camera</div>
+        </div>
+      </div>
+      <nav id="role-nav" class="role-nav"></nav>
+      <div class="topbar-right">
+        <div id="user-badge" class="user-badge"></div>
+        <button id="logout-btn" class="btn btn-ghost btn-sm">Sign Out</button>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- REPORTER: NEW TICKET -->
+      <section id="panel-create" class="panel hidden">
+        <div class="panel-header">
+          <div>
+            <h2>Report a Campus or Lab Issue</h2>
+            <p class="muted">Every ticket receives a unique ID, an automatic Max Resolution Time SLA, and server-side validation.</p>
+          </div>
+        </div>
+
+        <div class="grid-2-uneven">
+          <form id="create-ticket-form" class="card stack-md">
+            <div class="field">
+              <label for="t-title">Issue Title *</label>
+              <input id="t-title" required placeholder="e.g. Lab PC not starting" />
+            </div>
+
+            <div class="grid-2">
+              <div class="field">
+                <label for="t-category">Category *</label>
+                <select id="t-category" required>
+                  <option value="hardware">Hardware</option>
+                  <option value="software">Software</option>
+                  <option value="network">Network</option>
+                  <option value="facility">Facility</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="t-priority">Priority (Sets Max Resolution Time) *</label>
+                <select id="t-priority" required>
+                  <option value="Low">Low (Max 48h)</option>
+                  <option value="Medium" selected>Medium (Max 24h)</option>
+                  <option value="High">High (Max 12h)</option>
+                  <option value="Critical">Critical (Max 4h)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="field">
+                <label for="t-location">Campus Location / Lab Workstation *</label>
+                <input id="t-location" required placeholder="e.g. CSE AI Lab - PC-12" />
+              </div>
+              <div class="field">
+                <label for="t-department">Department *</label>
+                <input id="t-department" required placeholder="e.g. CSE (AI&ML)" />
+              </div>
+            </div>
+
+            <div id="duplicate-warning-box" class="alert alert-warning hidden"></div>
+
+            <div class="field">
+              <label for="t-description">Detailed Description *</label>
+              <textarea id="t-description" rows="4" required placeholder="Describe symptoms, error codes, or equipment state..."></textarea>
+            </div>
+
+            <div class="field">
+              <label for="t-photo">Optional Photo Evidence (JPG, PNG, WEBP, GIF · max 5 MB)</label>
+              <input id="t-photo" type="file" accept=".jpg,.jpeg,.png,.webp,.gif,image/*" />
+              <div id="photo-preview-wrap" class="photo-preview hidden"></div>
+            </div>
+
+            <div class="row-actions">
+              <button type="button" id="check-dup-btn" class="btn btn-secondary">Check Similar Open Issues</button>
+              <button type="submit" class="btn btn-primary">Submit Issue Ticket</button>
+            </div>
+          </form>
+
+          <aside class="card stack-md">
+            <h3>SLA Max Resolution Policy</h3>
+            <p class="muted">The system automatically enforces maximum resolution ceilings based on ticket priority:</p>
+            <ul class="sla-policy-list">
+              <li><span class="prio prio-Critical">Critical</span> <strong>4 hours max</strong> — Safety, server, or lab-wide outage</li>
+              <li><span class="prio prio-High">High</span> <strong>12 hours max</strong> — Broken workstation or AP failure</li>
+              <li><span class="prio prio-Medium">Medium</span> <strong>24 hours max</strong> — Software / single bench issue</li>
+              <li><span class="prio prio-Low">Low</span> <strong>48 hours max</strong> — Minor cosmetic or non-blocking issue</li>
+            </ul>
+            <hr class="divider" />
+            <h4>Duplicate Protection</h4>
+            <p class="muted">We automatically check open tickets at your location and warn you before submission without silently merging reports.</p>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ADMIN: DASHBOARD METRICS & WORKLOAD -->
+      <section id="panel-dashboard" class="panel hidden">
+        <div class="panel-header">
+          <div>
+            <h2>Admin Operations Dashboard</h2>
+            <p class="muted">Real-time service metrics, maximum resolution times, Admin Seen coverage, and technician workload.</p>
+          </div>
+          <button id="refresh-dashboard-btn" class="btn btn-secondary">Refresh Metrics</button>
+        </div>
+
+        <div id="kpi-grid" class="kpi-grid"></div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>Technician Workload</h3>
+            <div id="workload-list" class="stack-sm"></div>
+          </div>
+          <div class="card">
+            <h3>Tickets by Category &amp; Priority</h3>
+            <div id="breakdown-box" class="stack-sm"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ADMIN: BUILT-IN AI ASSISTANT -->
+      <section id="panel-ai" class="panel hidden">
+        <div class="panel-header">
+          <div>
+            <h2>Built-in Campus AI Assistant</h2>
+            <p class="muted">Local Multinomial Naive Bayes + TF-IDF triage engine, workload-aware technician recommender, and SLA risk monitor.</p>
+          </div>
+          <button id="refresh-ai-btn" class="btn btn-secondary">Re-run AI Analysis</button>
+        </div>
+
+        <div class="grid-2-uneven">
+          <div class="card stack-md">
+            <h3>Ask Campus AI</h3>
+            <div class="chip-row">
+              <button type="button" class="chip ai-prompt-chip" data-q="Who should I assign next?">Who should I assign next?</button>
+              <button type="button" class="chip ai-prompt-chip" data-q="Which issues are unseen by admin?">Unseen issues?</button>
+              <button type="button" class="chip ai-prompt-chip" data-q="Which tickets are close to max resolution time SLA?">Max time / SLA risks?</button>
+              <button type="button" class="chip ai-prompt-chip" data-q="What are the lab location hotspots?">Lab hotspots?</button>
+            </div>
+            <form id="ai-chat-form" class="row-actions">
+              <input id="ai-query-input" placeholder="Ask about assignments, unseen issues, SLA max time, or a lab..." />
+              <button type="submit" class="btn btn-primary">Ask AI</button>
+            </form>
+            <div id="ai-answer-box" class="ai-answer-box">Loading AI Operations Brief...</div>
+
+            <h4>AI Unassigned Triage Recommendations</h4>
+            <div id="ai-triage-queue" class="stack-sm"></div>
+          </div>
+
+          <div class="card stack-md">
+            <h3>Max Time / SLA Watchlist</h3>
+            <div id="ai-sla-alerts" class="stack-sm"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ADMIN: CAMERA INSPECTOR -->
+      <section id="panel-camera" class="panel hidden">
+        <div class="panel-header">
+          <div>
+            <h2>Admin Camera Access &amp; Lab Inspection</h2>
+            <p class="muted">Admin-only camera portal: access your live device camera via WebRTC or inspect campus lab feeds and attach snapshots directly to tickets.</p>
+          </div>
+        </div>
+
+        <div class="grid-2-uneven">
+          <div class="card stack-md">
+            <div class="grid-2">
+              <div class="field">
+                <label for="cam-select">Select Camera Source</label>
+                <select id="cam-select"></select>
+              </div>
+              <div class="field">
+                <label for="cam-ticket-select">Link Snapshot to Ticket</label>
+                <select id="cam-ticket-select"></select>
+              </div>
+            </div>
+
+            <div class="camera-stage">
+              <video id="live-video" autoplay playsinline muted class="hidden"></video>
+              <canvas id="lab-feed-canvas" width="720" height="405"></canvas>
+              <div id="cam-overlay-badge" class="cam-overlay-badge">STANDBY</div>
+            </div>
+
+            <div class="row-actions">
+              <button type="button" id="start-webcam-btn" class="btn btn-primary">Open Live Device Camera</button>
+              <button type="button" id="start-lab-feed-btn" class="btn btn-secondary">Connect Lab Feed</button>
+              <button type="button" id="stop-cam-btn" class="btn btn-ghost">Stop Camera</button>
+              <button type="button" id="capture-snap-btn" class="btn btn-success">Capture &amp; Attach Snapshot</button>
+            </div>
+            <p id="cam-status-text" class="muted"></p>
+          </div>
+
+          <div class="card stack-md">
+            <h3>Camera Access Audit Log</h3>
+            <div id="cam-audit-list" class="stack-sm"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SHARED TICKETS LIST (ROLE-SCOPED) -->
+      <section id="panel-tickets" class="panel hidden">
+        <div class="panel-header">
+          <div>
+            <h2 id="tickets-heading">Tickets</h2>
+            <p id="tickets-sub" class="muted"></p>
+          </div>
+          <button id="refresh-tickets-btn" class="btn btn-secondary">Refresh</button>
+        </div>
+
+        <div class="filter-bar card">
+          <input id="f-search" placeholder="Search ID, title, location..." />
+          <select id="f-status">
+            <option value="">All Statuses</option>
+            <option value="Open">Open</option>
+            <option value="Assigned">Assigned</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Resolved">Resolved</option>
+          </select>
+          <select id="f-category">
+            <option value="">All Categories</option>
+            <option value="hardware">Hardware</option>
+            <option value="software">Software</option>
+            <option value="network">Network</option>
+            <option value="facility">Facility</option>
+          </select>
+          <select id="f-priority">
+            <option value="">All Priorities</option>
+            <option value="Critical">Critical</option>
+            <option value="High">High</option>
+            <option value="Medium">Medium</option>
+            <option value="Low">Low</option>
+          </select>
+          <input id="f-department" placeholder="Department..." />
+          <select id="f-seen" class="admin-only-filter hidden">
+            <option value="">Admin Seen: All</option>
+            <option value="false">Unseen Only</option>
+            <option value="true">Seen Only</option>
+          </select>
+          <button id="apply-filters-btn" class="btn btn-primary btn-sm">Apply</button>
+        </div>
+
+        <div class="card table-wrap">
+          <table class="ticket-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Issue &amp; Location</th>
+                <th>Category / Priority</th>
+                <th>Status</th>
+                <th>Max Time / SLA</th>
+                <th>Admin Seen</th>
+                <th>Assignee</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="tickets-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- TICKET DETAIL MODAL -->
+  <div id="ticket-modal" class="modal hidden">
+    <div class="modal-backdrop" id="modal-backdrop"></div>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <h3 id="modal-title">Ticket Details</h3>
+          <div id="modal-subtitle" class="muted"></div>
+        </div>
+        <button id="modal-close-btn" class="btn btn-ghost btn-sm">Close</button>
+      </div>
+      <div id="modal-body" class="modal-body stack-md"></div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
